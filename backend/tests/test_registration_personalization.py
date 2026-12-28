@@ -5,32 +5,13 @@ from uuid import UUID
 import pytest
 from sqlalchemy import select
 from app.models import User
-from app.schemas import RegisterRequest
+from learner_fixture import learner_session
 from app.ai.prompts import first_name_hint
 from app.ai.models import Conversation, Message
 from app.ai.response_schemas import SendMessage
 from app.ai import orchestrator
-from test_auth import login, verify_user, csrf_headers, PASSWORD
+from test_auth import csrf_headers
 from test_ai import create, send, tutor
-
-
-def register(client, emails, **overrides):
-    payload = dict(
-        full_name="  Alice Dupont  ",
-        age=24,
-        email="alice@example.com",
-        password=PASSWORD,
-        confirm_password=PASSWORD,
-    )
-    payload.update(overrides)
-    response = client.post("/api/v1/auth/register", json=payload)
-    if response.status_code == 201:
-        token = re.search(
-            r"/verify-email#token=([A-Za-z0-9_-]+)", emails.messages[-1]["body"]
-        ).group(1)
-        assert verify_user(client, token).status_code == 200
-        assert login(client, email=payload["email"]).status_code == 200
-    return response
 
 
 @pytest.mark.parametrize(
@@ -45,7 +26,7 @@ def register(client, emails, **overrides):
 )
 def test_optional_age_minimization_and_automatic_profile(api_client, age, band):
     client, sessions, emails = api_client
-    assert register(client, emails, age=age).status_code == 201
+    learner_session(client, name="Alice Dupont", band=band)
     with sessions() as db:
         user = db.scalar(select(User))
         assert user.profile.display_name == "Alice Dupont"
@@ -59,41 +40,9 @@ def test_optional_age_minimization_and_automatic_profile(api_client, age, band):
     assert "age" not in client.get("/api/v1/auth/me").json()["user"]
 
 
-@pytest.mark.parametrize(
-    "field,value",
-    [
-        ("age", -1),
-        ("age", 121),
-        ("age", 20.5),
-        ("age", True),
-        ("age", "24"),
-        ("full_name", "   "),
-        ("email", "invalid"),
-        ("password", "weak"),
-    ],
-)
-def test_registration_validation(api_client, field, value):
+def test_existing_profile_isolation_and_onboarding(api_client):
     client, sessions, emails = api_client
-    assert register(client, emails, **{field: value}).status_code == 422
-    with sessions() as db:
-        assert db.scalar(select(User)) is None
-
-
-def test_legacy_registration_name_profile_isolation_and_onboarding(api_client):
-    client, sessions, emails = api_client
-    payload = dict(
-        display_name="Existing Name",
-        email="legacy@example.com",
-        password=PASSWORD,
-        confirm_password=PASSWORD,
-    )
-    response = client.post("/api/v1/auth/register", json=payload)
-    assert response.status_code == 201
-    token = re.search(
-        r"/verify-email#token=([A-Za-z0-9_-]+)", emails.messages[-1]["body"]
-    ).group(1)
-    verify_user(client, token)
-    login(client, email=payload["email"])
+    learner_session(client, "legacy@example.com", "Existing Name")
     with sessions() as db:
         old = db.scalar(select(User))
         uid = old.id
@@ -129,24 +78,8 @@ def test_legacy_registration_name_profile_isolation_and_onboarding(api_client):
     assert (
         client.get("/api/v1/auth/me").json()["user"]["display_name"] == "Updated Name"
     )
-    duplicate = client.post(
-        "/api/v1/auth/register", json={**payload, "display_name": "Overwrite Attempt"}
-    )
-    assert duplicate.status_code == 409
-    assert (
-        client.get("/api/v1/users/me/profile").json()["display_name"] == "Updated Name"
-    )
     client.post("/api/v1/auth/logout", headers=csrf_headers(client))
-    assert (
-        register(
-            client,
-            emails,
-            email="second@example.com",
-            full_name="Second Learner",
-            age=None,
-        ).status_code
-        == 201
-    )
+    learner_session(client, "second@example.com", "Second Learner")
     assert (
         client.get("/api/v1/users/me/profile").json()["display_name"]
         == "Second Learner"

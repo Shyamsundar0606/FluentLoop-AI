@@ -220,13 +220,8 @@ def test_speech_postgres_and_optional_live_pipeline(monkeypatch, tmp_path):
                     ).status_code
                     == 200
                 )
-                assert (
-                    client.post(
-                        "/api/v1/auth/login",
-                        json={"email": account, "password": "StrongLearningPass2026"},
-                    ).status_code
-                    == 200
-                )
+                from learner_fixture import learner_session
+                learner_session(client, account)
                 history = client.get("/api/v1/speech/sessions/" + new_sid).json()["turns"]
                 assert any(t.get("review", {}).get("confirmed_text") == correction for t in history if t.get("review"))
                 deletion_url = "/api/v1/speech/audio/" + result["input_audio_id"]

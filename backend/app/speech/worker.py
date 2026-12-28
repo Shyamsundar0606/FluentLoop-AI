@@ -24,7 +24,7 @@ def child(connection, kind):
             if kind == "asr":
                 from app.speech.faster_whisper_provider import transcribe
 
-                result = transcribe(payload)
+                result = transcribe(payload[0], dashboard=True) if isinstance(payload, tuple) else transcribe(payload)
             else:
                 from app.speech.french_tts_provider import synthesize
 
@@ -127,13 +127,13 @@ def health():
 
 
 @app.post("/transcribe")
-async def transcribe_route(request: Request):
+async def transcribe_route(request: Request, dashboard: bool = False):
     from starlette.concurrency import run_in_threadpool
     from app.speech.audio_validation import validate_upload
 
     data = await request.body()
     validate_upload(data)
-    return await run_in_threadpool(asr.call, data)
+    return await run_in_threadpool(asr.call, (data,) if dashboard else data)
 
 
 @app.post("/synthesize")

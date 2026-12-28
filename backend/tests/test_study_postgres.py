@@ -171,7 +171,8 @@ def test_postgres_transactions_concurrency_isolation_and_restart(database,monkey
             client.post('/api/v1/auth/logout',headers=_csrf(client))
             # New HTTP client and new SQLAlchemy connections resume saved state.
         with TestClient(app,headers={'Origin':'http://localhost:3000'}) as restarted:
-            assert restarted.post('/api/v1/auth/login',json={'email':account,'password':'StrongLearningPass2026'}).status_code==200
+            from learner_fixture import learner_session
+            learner_session(restarted, account)
             assert restarted.get('/api/v1/study/today').json()['id']==str(result[0])
             restored=restarted.get('/api/v1/review/sessions/'+str(sid))
             assert restored.json()['answered_cards']==1

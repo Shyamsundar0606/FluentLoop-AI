@@ -101,7 +101,7 @@ export const ai = {
       `/ai/conversations/${id}${before ? `?before=${before}` : ""}`,
     ),
   send: (id: string, message: string, request_id: string) =>
-    apiRequest(`/ai/conversations/${id}/messages`, {
+    apiRequest<{ answer: string; model: { provider: string } }>(`/ai/conversations/${id}/messages`, {
       method: "POST",
       body: JSON.stringify({ message, request_id }),
     }),
@@ -119,8 +119,8 @@ export const ai = {
     }),
   scenarios: (level?: string) =>
     apiRequest<Scenario[]>(`/ai/scenarios${level ? `?level=${level}` : ""}`),
-  start: (id: string) =>
-    apiRequest<Conversation>(`/ai/scenarios/${id}/start`, { method: "POST" }),
+  start: (id: string, level?: string) =>
+    apiRequest<Conversation>(`/ai/scenarios/${id}/start${level ? "?level="+encodeURIComponent(level) : ""}`, { method: "POST" }),
   recommendations: () => apiRequest<Recommendation[]>("/ai/recommendations"),
   refreshRecommendations: () =>
     apiRequest<Recommendation[]>("/ai/recommendations/refresh", {

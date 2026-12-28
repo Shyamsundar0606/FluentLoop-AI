@@ -21,6 +21,7 @@ class StrictModel(BaseModel):
 class CreateConversation(StrictModel):
     title: str = Field(default="French practice", min_length=1, max_length=120)
     mode: Mode = "tutor"
+    practice_level: Level | None = None
     linked_lesson_id: UUID | None = None
 
 

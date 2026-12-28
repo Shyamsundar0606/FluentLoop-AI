@@ -88,7 +88,7 @@ function SettingsContent() {
     setError("");
     try {
       await signOut(allDevices);
-      router.replace("/login");
+      router.replace("/");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Sign out failed.");
     }
@@ -104,7 +104,7 @@ function SettingsContent() {
     setError("");
     try {
       await apiRequest("/auth/deactivate", { method: "POST" });
-      router.replace("/login");
+      router.replace("/");
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -274,7 +274,7 @@ function SettingsContent() {
             Speech history provides deletion controls for saved audio.
           </p>
           <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-            Account deactivation below signs out all devices and prevents login.
+            Account deactivation below signs out all devices and disables access.
             Saved learning records remain retained. Use the separate export and
             permanent deletion controls below to manage your data.
           </p>

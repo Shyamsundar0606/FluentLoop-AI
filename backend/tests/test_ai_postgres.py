@@ -100,13 +100,8 @@ def test_real_postgres_persistence_concurrency_and_optional_live_model(monkeypat
             with TestClient(
                 app, headers={"Origin": "http://localhost:3000"}
             ) as reconnected:
-                assert (
-                    reconnected.post(
-                        "/api/v1/auth/login",
-                        json={"email": account, "password": "StrongLearningPass2026"},
-                    ).status_code
-                    == 200
-                )
+                from learner_fixture import learner_session
+                learner_session(reconnected, account)
                 assert (
                     len(
                         reconnected.get(f"/api/v1/ai/conversations/{c['id']}").json()[
@@ -219,16 +214,7 @@ def test_real_postgres_persistence_concurrency_and_optional_live_model(monkeypat
                 with TestClient(
                     app, headers={"Origin": "http://localhost:3000"}
                 ) as resumed:
-                    assert (
-                        resumed.post(
-                            "/api/v1/auth/login",
-                            json={
-                                "email": account,
-                                "password": "StrongLearningPass2026",
-                            },
-                        ).status_code
-                        == 200
-                    )
+                    learner_session(resumed, account)
                     assert resumed.get(
                         f"/api/v1/ai/conversations/{roleplay['id']}"
                     ).json()["messages"]

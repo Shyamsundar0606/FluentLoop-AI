@@ -197,7 +197,7 @@ function Chat({ id }: { id: string }) {
             <div className="mt-3 flex flex-wrap gap-3">
               {conversation.scenario_id && <button type="button" className="text-violet-700 underline" disabled={busy}
                 onClick={() => void action(async () => {
-                  const restarted = await ai.start(conversation.scenario_id!);
+                  const restarted = await ai.start(conversation.scenario_id!, conversation.cefr_level);
                   router.push(`/ai-tutor/${restarted.id}`);
                 })}>Restart scenario in a new conversation</button>}
               <button type="button" className="text-rose-700 underline" disabled={busy}
@@ -212,7 +212,7 @@ function Chat({ id }: { id: string }) {
             </div>
           </header>
           {(conversation.scenario_id || conversation.completed_at) && <ConversationCoach conversation={conversation} />}
-          {conversation.preview_mode && (
+          {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && conversation.preview_mode && (
             <p className="mb-4 rounded-xl bg-amber-100 p-4 text-amber-900">
               Draft preview: this conversation may use unreviewed curriculum.
             </p>
@@ -290,7 +290,7 @@ function Chat({ id }: { id: string }) {
                           className="text-sm font-semibold text-violet-700 dark:text-violet-300"
                         >
                           {s.title}
-                          {s.draft_preview ? " · draft preview" : ""}
+                          {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && s.draft_preview ? " · draft preview" : ""}
                         </Link>
                       </li>
                     ))}

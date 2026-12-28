@@ -96,10 +96,6 @@ function CourseLibrary() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="mt-3 text-3xl font-bold">French courses</h1>
-            <p className="mt-2 text-slate-600 dark:text-slate-300">
-              Browse available lessons at any level without changing your
-              account level.
-            </p>
           </div>
           <label className="text-sm font-medium">
             Browse level
@@ -161,7 +157,7 @@ function CourseLibrary() {
                   {course.level}
                 </p>
                 <h2 className="mt-2 text-xl font-bold">{course.title}</h2>
-                {course.draft_preview && (
+                {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && course.draft_preview && (
                   <p className="mt-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
                     Draft Preview · unreviewed
                   </p>

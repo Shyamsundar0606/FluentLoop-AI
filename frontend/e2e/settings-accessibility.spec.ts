@@ -33,9 +33,8 @@ test("settings preserve motivation choice with keyboard access at mobile widths 
   await page.reload();
   await expect(choice).not.toBeChecked();
   await expect(page.getByRole("region", { name: "Your learning data" })).toContainText("Saved learning records remain retained.");
-  const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("link")).toHaveText(["Home", "Learn", "AI Tutor", "Speak", "Profile"]);
-  await expect(nav.locator('[aria-current="page"]')).toHaveText("Profile");
+  await expect(page.getByRole("link", { name: "FluentLoop AI home" })).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("heading", { name: "Your learning data" })).toBeVisible();
   await page.getByRole("link", { name: "Skip to content" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#page-content")).toBeFocused();

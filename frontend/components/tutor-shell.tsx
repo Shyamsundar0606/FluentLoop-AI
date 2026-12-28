@@ -12,9 +12,8 @@ export function TutorShell({ children }: { children: React.ReactNode }) {
             <p>
               Free text practice. AI can make mistakes; responses are not
               linguistically certified. Messages remain in your account until an
-              operator applies the documented retention policy. The configured
-              Ollama server processes your messages; ask the deployment operator
-              about its location. Avoid sharing sensitive personal details.
+              operator applies the documented retention policy. With cloud AI enabled, Groq receives prompts and relevant context.
+              Ollama handles local requests and offline fallback. Avoid sharing sensitive personal details.
             </p>
           </details>
         </div>

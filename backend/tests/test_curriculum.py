@@ -57,20 +57,8 @@ PASSWORD = "StrongPassphrase2026"
 
 
 def _login(client, emails, sessions, email: str = "curriculum@example.com") -> None:
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": email,
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": "Curriculum learner",
-        },
-    )
-    assert response.status_code == 201
-    match = re.search(r"/verify-email#token=([A-Za-z0-9_-]+)", emails.messages[-1]["body"])
-    assert match
-    assert client.post("/api/v1/auth/verify-email", json={"token": match.group(1)}).status_code == 200
-    assert client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD}).status_code == 200
+    from learner_fixture import learner_session
+    learner_session(client, email, "Curriculum learner")
 
 
 def _import(sessions) -> dict[str, int]:

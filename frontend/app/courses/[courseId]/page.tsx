@@ -103,7 +103,7 @@ function CourseDetails() {
             <section className="panel mt-5">
               <p className="eyebrow">{course.level}</p>
               <h1 className="mt-3 text-3xl font-bold">{course.title}</h1>
-              {course.draft_preview && (
+              {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && course.draft_preview && (
                 <p className="mt-3 inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">
                   Draft Preview · unreviewed content
                 </p>
@@ -170,7 +170,7 @@ function CourseDetails() {
                           <p className="mt-1 text-sm text-slate-500">
                             {lesson.estimated_minutes} minutes · {lesson.level}
                           </p>
-                          {lesson.draft_preview && (
+                          {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && lesson.draft_preview && (
                             <span
                               data-testid="draft-lesson-label"
                               className="mt-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"

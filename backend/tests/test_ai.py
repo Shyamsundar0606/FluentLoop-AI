@@ -218,13 +218,8 @@ def test_persistence_history_idempotency_level_and_archive(tutor):
         client.get(f"/api/v1/ai/conversations/{c['id']}").json()["cefr_level"] == "A1"
     )
     assert client.post("/api/v1/auth/logout", headers=_csrf(client)).status_code == 200
-    assert (
-        client.post(
-            "/api/v1/auth/login",
-            json={"email": "ai@example.com", "password": "StrongLearningPass2026"},
-        ).status_code
-        == 200
-    )
+    from learner_fixture import learner_session
+    learner_session(client, "ai@example.com")
     assert (
         len(client.get(f"/api/v1/ai/conversations/{c['id']}").json()["messages"]) == 2
     )
@@ -507,3 +502,13 @@ def test_no_database_transaction_held_during_generation(tutor):
             fake,
         )
         assert result.answer
+
+
+@pytest.mark.parametrize("level", ["A1", "A2", "B1", "B2", "C1", "C2"])
+def test_dashboard_conversation_level(tutor, level):
+    client = tutor[0]
+    saved = create(client)["cefr_level"]
+    assert create(client, mode="roleplay", practice_level=level)["cefr_level"] == level
+    assert create(client)["cefr_level"] == saved
+    assert client.post("/api/v1/ai/conversations", json={"practice_level": level},
+                       headers=_csrf(client)).status_code == 422

@@ -3,57 +3,11 @@ from __future__ import annotations
 from typing import Literal, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 Level = Literal["a1", "a2", "b1", "b2", "c1", "c2"]
 Focus = Literal["speaking", "listening", "reading", "writing", "balanced"]
 Theme = Literal["light", "dark", "system"]
-
-
-class RegisterRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
-    confirm_password: str = Field(min_length=12, max_length=128)
-    display_name: str = Field(min_length=1, max_length=80, validation_alias=AliasChoices("full_name", "display_name"))
-    age: Optional[int] = Field(default=None, ge=0, le=120, strict=True, exclude=True)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: str) -> str:
-        return value.strip().casefold()
-
-    @field_validator("display_name")
-    @classmethod
-    def normalize_display_name(cls, value: str) -> str:
-        normalized = value.strip()
-        if not normalized:
-            raise ValueError("Display name is required.")
-        return normalized
-
-    @model_validator(mode="before")
-    @classmethod
-    def consistent_name(cls, value):
-        if isinstance(value, dict) and "full_name" in value and "display_name" in value:
-            if value["full_name"] != value["display_name"]:
-                raise ValueError("Provide one consistent full name.")
-        return value
-
-    @model_validator(mode="after")
-    def passwords_match(self) -> "RegisterRequest":
-        if self.password != self.confirm_password:
-            raise ValueError("Passwords do not match.")
-        validate_password_strength(self.password)
-        return self
-
-
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=1, max_length=128)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, value: str) -> str:
-        return value.strip().casefold()
 
 
 class EmailRequest(BaseModel):
@@ -63,22 +17,6 @@ class EmailRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: str) -> str:
         return value.strip().casefold()
-
-
-class TokenRequest(BaseModel):
-    token: str = Field(min_length=32, max_length=256)
-
-
-class ResetPasswordRequest(TokenRequest):
-    password: str = Field(min_length=12, max_length=128)
-    confirm_password: str = Field(min_length=12, max_length=128)
-
-    @model_validator(mode="after")
-    def passwords_match(self) -> "ResetPasswordRequest":
-        if self.password != self.confirm_password:
-            raise ValueError("Passwords do not match.")
-        validate_password_strength(self.password)
-        return self
 
 
 class ProfilePatch(BaseModel):

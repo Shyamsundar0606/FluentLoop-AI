@@ -9,7 +9,7 @@ from fastapi import (
     Form,
     Query,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -95,6 +95,28 @@ def scenarios(context: AuthContext = Depends(current_auth_context)):
         for s in SCENARIOS
         if s.cefr_level == context.user.preferences.current_level.upper()
     ]
+
+
+@router.post("/dashboard-transcribe", response_model=Transcription)
+async def dashboard_transcribe(audio: UploadFile = File(...), context: AuthContext = Depends(limited),
+                               speech=Depends(get_speech_provider)):
+    from starlette.concurrency import run_in_threadpool
+
+    data = await read_audio(audio)
+    try:
+        return await run_in_threadpool(speech.transcribe, data, dashboard=True)
+    except SpeechUnavailable:
+        raise HTTPException(503, "Voice search unavailable. Type your question instead.") from None
+
+
+@router.post("/dashboard-audio")
+def dashboard_audio(payload: Synthesize, context: AuthContext = Depends(limited),
+                    speech=Depends(get_speech_provider)):
+    try:
+        return Response(speech.synthesize(payload.text), media_type="audio/wav",
+                        headers={"Cache-Control": "no-store"})
+    except SpeechUnavailable:
+        raise HTTPException(503, "French playback unavailable.") from None
 
 
 @router.post("/transcribe", response_model=Transcription)

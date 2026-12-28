@@ -56,6 +56,6 @@ test("privacy export downloads an owned page and deletion requires explicit conf
   expect(accessibility.violations).toEqual([]);
   await region.getByLabel("Type DELETE MY ACCOUNT to confirm", { exact:true }).fill("DELETE MY ACCOUNT");
   await remove.focus(); await remove.press("Enter");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL("/");
   expect(deleted).toBe(true);
 });

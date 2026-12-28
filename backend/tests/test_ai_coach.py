@@ -5,7 +5,25 @@ from sqlalchemy import select
 
 from app.curriculum_models import Course, ExampleSentence, Lesson, Lexeme, LexemeExample, Unit
 from test_ai import send, tutor
+from app.ai.scenarios import SCENARIOS
 from test_learning import _csrf, _import_content, _register_and_login
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s.id)
+def test_dashboard_scenario_uses_browsed_level(tutor, scenario):
+    client, _, _, _ = tutor
+    me = "/api/v1/auth/me"
+    saved = client.get(me).json()["user"]["preferences"]["current_level"]
+    catalog = client.get("/api/v1/ai/scenarios", params={"level": scenario.cefr_level}).json()
+    assert scenario.id in {entry["id"] for entry in catalog}
+    response = client.post(f"/api/v1/ai/scenarios/{scenario.id}/start",
+                           params={"level": scenario.cefr_level}, headers=_csrf(client))
+    assert response.status_code == 201
+    chat = response.json()
+    assert chat["cefr_level"] == scenario.cefr_level
+    assert chat["scenario_id"] == scenario.id
+    assert send(client, chat["id"], "Bonjour, pouvons-nous commencer ?").status_code == 200
+    assert client.get(me).json()["user"]["preferences"]["current_level"] == saved
 
 
 @pytest.mark.parametrize("level,scenario", [("a1", "a1-cafe"), ("a2", "a2-hotel"),

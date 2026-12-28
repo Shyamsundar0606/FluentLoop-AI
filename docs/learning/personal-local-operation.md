@@ -243,3 +243,22 @@ installation, run `scripts/start_personal_local.ps1 -CheckOnly`, then
 `scripts/start_personal_local.ps1 -ApproveProtectedServices -RecoveryPrerequisitesSatisfied`.
 Stop with `scripts/stop_personal_local.ps1` in another console. Sign in through
 `http://127.0.0.1:3000/login`; enter credentials only in the application.
+
+## Optional Groq tutoring for the Windows personal launcher
+
+With AI enabled and exactly one approved personal preview learner, the launcher
+reads a single raw Groq key from `.publication-private/personal-local/groq.key`.
+Keep it private. Do not put keys in frontend configuration. Leave this file empty
+or absent and restart for Ollama-only mode. Keep the configured Ollama server
+and model available for startup and fallback.
+
+With a key, ordinary tutor and voice text requests use openai/gpt-oss-20b.
+Structured corrections, generated roleplay and writing feedback use
+openai/gpt-oss-120b. Prompts can include recent chat, transcribed speech,
+writing, learning context and lesson excerpts. The separate first-name hint is
+omitted. Audio processing stays local. A connection error, HTTP failure or
+invalid response envelope triggers one Ollama attempt. Existing application
+validation can still reject an answer. Health reports the configured provider,
+not proof of a successful cloud request. Use the Groq console to check usage.
+The API key uses the plan attached to your Groq account. Keep billing disabled
+for free-tier-only usage.
