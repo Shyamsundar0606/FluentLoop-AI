@@ -33,27 +33,8 @@ PASSWORD = "StrongLearningPass2026"
 
 
 def _register_and_login(client: TestClient, email_service, email: str) -> None:
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": email,
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": "Learning Test",
-        },
-    )
-    assert response.status_code == 201
-    match = re.search(
-        r"/verify-email#token=([A-Za-z0-9_-]+)",
-        email_service.messages[-1]["body"],
-    )
-    assert match
-    verified = client.post("/api/v1/auth/verify-email", json={"token": match.group(1)})
-    assert verified.status_code == 200
-    assert client.post(
-        "/api/v1/auth/login",
-        json={"email": email, "password": PASSWORD},
-    ).status_code == 200
+    from learner_fixture import learner_session
+    learner_session(client, email, "Learning Test")
 
 
 def _csrf(client: TestClient) -> dict[str, str]:

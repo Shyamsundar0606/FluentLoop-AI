@@ -1,176 +1,21 @@
 from __future__ import annotations
 
-import re
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.v1 import auth
-from app.config import Settings
+from learner_fixture import learner_session
 from app.main import app
 
-from app.models import EmailVerificationToken, PasswordResetToken, User, UserSession
-from app.security import hash_token, utcnow, verify_password
+from app.models import User, UserSession
+from app.security import utcnow
 
-PASSWORD = "StrongPassphrase2026"
-
-
-def register_user(client, emails, email="learner@example.com", display_name="French learner"):
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": email,
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": display_name,
-        },
-    )
-    match = re.search(r"/verify-email#token=([A-Za-z0-9_-]+)", emails.messages[-1]["body"]) if response.status_code == 201 else None
-    return response, match.group(1) if match else None
-
-
-def verify_user(client, token):
-    return client.post("/api/v1/auth/verify-email", json={"token": token})
-
-
-def login(client, email="learner@example.com", password=PASSWORD):
-    return client.post("/api/v1/auth/login", json={"email": email, "password": password})
 
 
 def csrf_headers(client):
     return {"X-CSRF-Token": client.cookies.get("fluentloop_csrf")}
-
-
-def test_registration_verification_login_and_safe_session(api_client):
-    client, sessions, emails = api_client
-    response, token = register_user(client, emails, email="Learner@Example.com")
-    assert response.status_code == 201
-    assert token
-    assert "token" not in response.text.lower()
-
-    with sessions() as db:
-        user = db.query(User).filter(User.email == "learner@example.com").one()
-        assert user.role == "learner"
-        assert user.password_hash.startswith("$argon2id$")
-        assert verify_password(user.password_hash, PASSWORD)
-        assert user.profile.display_name == "French learner"
-        assert user.preferences.current_level == "a1"
-        assert db.query(EmailVerificationToken).one().token_hash == hash_token(token)
-
-    assert verify_user(client, token).status_code == 200
-    assert verify_user(client, token).status_code == 400
-    failed_login = login(client, password="wrong-password")
-    assert failed_login.status_code == 401
-    assert failed_login.json()["detail"] == "Invalid email or password."
-
-    response = login(client)
-    assert response.status_code == 200
-    assert response.headers["cache-control"] == "no-store"
-    assert "password_hash" not in response.text
-    assert "token_hash" not in response.text
-    assert "httponly" in response.headers["set-cookie"].lower()
-    session_token = client.cookies.get("fluentloop_session")
-    with sessions() as db:
-        record = db.query(UserSession).one()
-        assert record.token_hash == hash_token(session_token)
-        assert record.token_hash != session_token
-
-    assert client.get("/api/v1/auth/me").status_code == 200
-
-
-def test_registration_rejects_duplicate_and_never_grants_public_admin(api_client):
-    client, sessions, emails = api_client
-    response = client.post(
-        "/api/v1/auth/register",
-        headers={"Origin": "http://localhost:3000"},
-        json={
-            "email": "ROLE@example.com",
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": "Learner",
-            "role": "admin",
-        },
-    )
-    assert response.status_code == 201
-    duplicate = client.post(
-        "/api/v1/auth/register",
-        headers={"Origin": "http://localhost:3000"},
-        json={
-            "email": "role@example.com",
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": "Another",
-        },
-    )
-    assert duplicate.status_code == 409
-    weak = client.post(
-        "/api/v1/auth/register",
-        headers={"Origin": "http://localhost:3000"},
-        json={
-            "email": "weak@example.com",
-            "password": "short",
-            "confirm_password": "short",
-            "display_name": "Weak password",
-        },
-    )
-    assert weak.status_code == 422
-    with sessions() as db:
-        assert db.query(User).filter(User.email == "role@example.com").one().role == "learner"
-
-
-def test_registration_rate_limit_returns_retry_after_without_creating_limited_user(api_client, monkeypatch):
-    settings = Settings(_env_file=None, APP_ENV="test")
-    monkeypatch.setattr(auth, "get_settings", lambda: settings)
-    client, sessions, _emails = api_client
-    for attempt in range(5):
-        response, _token = register_user(client, _emails, email=f"limited-{attempt}@example.com")
-        assert response.status_code == 201
-
-    limited_email = "limited-5@example.com"
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": limited_email,
-            "password": PASSWORD,
-            "confirm_password": PASSWORD,
-            "display_name": "Rate limited learner",
-        },
-    )
-    assert response.status_code == 429
-    assert response.headers["retry-after"].isdigit()
-    assert response.headers["access-control-expose-headers"] == "Retry-After"
-
-    with sessions() as db:
-        assert db.query(User).filter(User.email == limited_email).count() == 0
-
-
-@pytest.mark.parametrize(
-    ("environment", "expected_limit"),
-    [("development", 30), ("production", 5)],
-)
-def test_registration_endpoint_uses_environment_specific_limit(
-    api_client, monkeypatch, environment: str, expected_limit: int
-) -> None:
-    settings = Settings(
-        _env_file=None,
-        APP_ENV=environment,
-        DEV_REGISTER_LIMIT=30,
-        COOKIE_SECURE=environment == "production",
-    )
-    observed_limits: list[tuple[int, int]] = []
-    monkeypatch.setattr(auth, "get_settings", lambda: settings)
-    monkeypatch.setattr(
-        auth,
-        "enforce_rate_limit",
-        lambda _request, _action, limit, window_seconds: observed_limits.append((limit, window_seconds)),
-    )
-
-    client, _sessions, emails = api_client
-    response, _token = register_user(client, emails, email=f"{environment}@example.com")
-
-    assert response.status_code == 201
-    assert observed_limits == [(expected_limit, 3600)]
 
 
 def test_protected_profile_csrf_and_cross_user_isolation(api_client):
@@ -178,11 +23,7 @@ def test_protected_profile_csrf_and_cross_user_isolation(api_client):
     unauthenticated = client_a.get("/api/v1/users/me/profile")
     assert unauthenticated.status_code == 401
 
-    response, token = register_user(client_a, emails)
-    assert response.status_code == 201
-    assert verify_user(client_a, token).status_code == 200
-    assert login(client_a).status_code == 200
-
+    learner_session(client_a)
     csrf_rejected = client_a.patch(
         "/api/v1/users/me/profile",
         json={"display_name": "Changed"},
@@ -190,10 +31,7 @@ def test_protected_profile_csrf_and_cross_user_isolation(api_client):
     assert csrf_rejected.status_code == 403
 
     client_b = TestClient(app, headers={"Origin": "http://localhost:3000"})
-    response, token_b = register_user(client_b, emails, "second@example.com", "Second learner")
-    assert response.status_code == 201
-    assert verify_user(client_b, token_b).status_code == 200
-    assert login(client_b, "second@example.com").status_code == 200
+    learner_session(client_b, "second@example.com", "Second learner")
     changed = client_b.patch(
         "/api/v1/users/me/profile",
         headers=csrf_headers(client_b),
@@ -219,9 +57,7 @@ def test_protected_profile_csrf_and_cross_user_isolation(api_client):
 
 def test_all_supported_levels_persist_and_are_exposed_as_learning_context(api_client):
     client, sessions, emails = api_client
-    _, token = register_user(client, emails)
-    assert verify_user(client, token).status_code == 200
-    assert login(client).status_code == 200
+    learner_session(client)
 
     for level in ("a1", "a2", "b1", "b2", "c1", "c2"):
         response = client.patch(
@@ -247,9 +83,7 @@ def test_all_supported_levels_persist_and_are_exposed_as_learning_context(api_cl
 
 def test_preference_onboarding_update_and_session_logout(api_client):
     client, sessions, emails = api_client
-    _, token = register_user(client, emails)
-    assert verify_user(client, token).status_code == 200
-    assert login(client).status_code == 200
+    learner_session(client)
     response = client.post(
         "/api/v1/users/me/onboarding",
         headers=csrf_headers(client),
@@ -299,39 +133,11 @@ def test_preference_onboarding_update_and_session_logout(api_client):
         assert db.query(UserSession).one().revoked_at is not None
 
 
-def test_password_reset_revokes_sessions_and_token_is_single_use(api_client):
-    client, sessions, emails = api_client
-    _, verify_token = register_user(client, emails)
-    assert verify_user(client, verify_token).status_code == 200
-    assert login(client).status_code == 200
-    assert client.post("/api/v1/auth/forgot-password", json={"email": "learner@example.com"}).status_code == 200
-    match = re.search(r"/reset-password#token=([A-Za-z0-9_-]+)", emails.messages[-1]["body"])
-    assert match
-    reset_token = match.group(1)
-
-    updated_password = "EvenStrongerPassphrase2026"
-    payload = {"token": reset_token, "password": updated_password, "confirm_password": updated_password}
-    response = client.post("/api/v1/auth/reset-password", json=payload)
-    assert response.status_code == 200
-    assert client.get("/api/v1/auth/me").status_code == 401
-    assert client.post("/api/v1/auth/reset-password", json=payload).status_code == 400
-
-    with sessions() as db:
-        user = db.query(User).one()
-        assert verify_password(user.password_hash, updated_password)
-        assert db.query(PasswordResetToken).one().consumed_at is not None
-        assert db.query(UserSession).one().revoked_at is not None
-
-    assert login(client, password=updated_password).status_code == 200
-
-
 def test_expired_session_is_rejected_and_logout_all_revokes_everywhere(api_client):
     client_a, sessions, emails = api_client
-    _, verification = register_user(client_a, emails)
-    assert verify_user(client_a, verification).status_code == 200
-    assert login(client_a).status_code == 200
+    learner_session(client_a)
     client_b = TestClient(app, headers={"Origin": "http://localhost:3000"})
-    assert login(client_b).status_code == 200
+    learner_session(client_b)
 
     with sessions() as db:
         session = db.query(UserSession).first()
@@ -341,25 +147,52 @@ def test_expired_session_is_rejected_and_logout_all_revokes_everywhere(api_clien
 
     # Restore a valid session to exercise all-device revocation.
     client_a.cookies.clear()
-    assert login(client_a).status_code == 200
+    learner_session(client_a)
     response = client_a.post("/api/v1/auth/logout-all", headers=csrf_headers(client_a))
     assert response.status_code == 200
     assert client_a.get("/api/v1/auth/me").status_code == 401
     assert client_b.get("/api/v1/auth/me").status_code == 401
 
 
-def test_verification_token_expiration_and_origin_validation(api_client):
+def test_direct_session_only_for_local_verified_learner(api_client, monkeypatch):
+    from fastapi import Request, Response, HTTPException
+
     client, sessions, emails = api_client
-    _, token = register_user(client, emails)
+    learner_session(client, issue=False)
+    settings = auth.get_settings()
+    origin = "http://127.0.0.1:3000"
     with sessions() as db:
-        verification = db.query(EmailVerificationToken).one()
-        verification.expires_at = utcnow() - timedelta(seconds=1)
-        db.commit()
-    expired = verify_user(client, token)
-    assert expired.status_code == 400
-    rejected_origin = client.post(
-        "/api/v1/auth/forgot-password",
-        headers={"Origin": "https://attacker.invalid"},
-        json={"email": "learner@example.com"},
-    )
-    assert rejected_origin.status_code == 403
+        owner = db.query(User).one()
+        for key, value in dict(environment="development", frontend_origin=origin,
+                               cors_origins=[origin], enable_personal_learning_preview=True,
+                               personal_preview_user_ids={owner.id},
+                               session_cookie_name="fluentloop_personal_session").items():
+            monkeypatch.setattr(settings, key, value)
+        def enter(host="127.0.0.1", site=origin, extra=()):
+            req = Request({"type": "http", "client": (host, 54321), "headers": [
+                (b"host", b"127.0.0.1:8000"), (b"origin", site.encode()), *extra]})
+            return auth.local_session(req, Response(), db)
+
+        monkeypatch.delenv("FLUENTLOOP_DIRECT_LOCAL", raising=False)
+        with pytest.raises(HTTPException):
+            enter()
+        monkeypatch.setenv("FLUENTLOOP_DIRECT_LOCAL", "1")
+        with pytest.raises(HTTPException):
+            enter("192.0.2.1")
+        with pytest.raises(HTTPException):
+            enter(site="https://example.com")
+        with pytest.raises(HTTPException):
+            enter(extra=[(b"x-forwarded-for", b"127.0.0.1")])
+        assert db.query(UserSession).count() == 0
+        enter()
+        assert db.query(UserSession).one().user_id == owner.id
+        owner.role = "admin"
+        with pytest.raises(HTTPException):
+            enter()
+
+@pytest.mark.parametrize("route", ["personal-entry","login","register","forgot-password","reset-password","verify-email","resend-verification"])
+def test_removed_account_routes(api_client, route):
+    client, sessions, _ = api_client
+    assert client.post("/api/v1/auth/" + route, json={}).status_code == 404
+    with sessions() as db:
+        assert db.query(User).count() == 0

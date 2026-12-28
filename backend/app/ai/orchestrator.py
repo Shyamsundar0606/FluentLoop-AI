@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import select, update, or_, func
 from pydantic import ValidationError
 
+from app.ai.providers.groq_provider import FAST, DEEP
 from app.ai.models import Conversation, Message, MessageSource, PracticeFeedback
 from app.ai.response_schemas import (
     ConversationView,
@@ -94,10 +95,14 @@ def conversation_view(db, user, c, messages=False, before=None):
     return view
 
 
-def create(db, user, payload, scenario=None):
-    level = user.preferences.current_level.upper()
+def create(db, user, payload, scenario=None, *, scenario_level=None):
+    level = scenario_level if scenario and scenario_level else user.preferences.current_level.upper()
     if scenario and scenario.cefr_level != level:
-        raise HTTPException(422, "Choose a scenario at your saved level.")
+        raise HTTPException(422, "Choose a scenario at the selected level.")
+    if payload.practice_level:
+        if scenario or payload.linked_lesson_id or payload.mode != "roleplay":
+            raise HTTPException(422, "Practice levels apply only to free conversations.")
+        level = payload.practice_level
     source = (
         source_for(db, user, payload.linked_lesson_id)
         if payload.linked_lesson_id
@@ -114,7 +119,7 @@ def create(db, user, payload, scenario=None):
         preview_mode=source.draft_preview if source else False,
         content_version_reference=source.content_version if source else None,
         model_provider=settings.ai_provider,
-        model_name=settings.ollama_model,
+        model_name=(DEEP if scenario or payload.mode == "correction" else FAST) if settings.ai_provider == "groq" else settings.ollama_model,
     )
     db.add(c)
     if scenario:
@@ -143,7 +148,7 @@ def response_for(db, user, c, m):
         grounding_status=m.grounding_status,
         sources=sources,
         suggested_actions=[{"label": s.title, "url": s.url} for s in sources],
-        model={"provider": "authored" if m.model_name == "authored-practice" else "ollama", "model_name": m.model_name},
+        model={"provider": "authored" if m.model_name == "authored-practice" else "groq" if m.model_name in (FAST, DEEP) else "ollama", "model_name": m.model_name},
         correction=visible_correction(user, c, m),
     )
 
@@ -492,6 +497,8 @@ def send(db, user, conversation_id, payload, provider, *, voice_practice=False):
         c.generation_started_at = None
         c.updated_at = utcnow()
         c.last_message_at = c.updated_at
+        if result.model != "authored-practice":
+            c.model_provider = "groq" if result.model in (FAST, DEEP) else "ollama"
         c.model_name = result.model
         db.commit()
         return response_for(db, user, c, assistant)

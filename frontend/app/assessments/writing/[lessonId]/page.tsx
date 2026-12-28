@@ -62,7 +62,7 @@ function WritingPractice() {
     {task && <>
       <section aria-labelledby="writing-task" className="rounded-2xl border border-violet-100 bg-white p-5">
         <h2 id="writing-task" className="font-semibold">{task.title} · {task.level}</h2>
-        {task.draft_preview && <p className="my-3 text-amber-800">Authorized draft preview. Independent review is pending.</p>}
+        {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && task.draft_preview && <p className="my-3 text-amber-800">Authorized draft preview. Independent review is pending.</p>}
         <p className="mt-3 whitespace-pre-wrap">{task.prompt}</p>
       </section>
       {!saved ? <form onSubmit={event => { event.preventDefault(); void submit(); }} className="space-y-3">

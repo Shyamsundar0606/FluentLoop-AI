@@ -9,9 +9,9 @@ import {
   useMemo,
   useState,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
 
-import { apiRequest } from "@/lib/api";
+
+import { API_BASE_URL, ApiError, apiRequest } from "@/lib/api";
 import type { FrenchLevel } from "@/lib/learning-levels";
 import { AppShell } from "./app-shell";
 
@@ -57,7 +57,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const result = await apiRequest<{ user: AuthUser }>("/auth/me");
+      const result = await apiRequest<{ user: AuthUser }>("/auth/me").catch(error => {
+        if (!(error instanceof ApiError) || error.status !== 401 ||
+            process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" ||
+            window.location.origin !== "http://127.0.0.1:3000" ||
+            API_BASE_URL !== "http://127.0.0.1:8000/api/v1") throw error;
+        return apiRequest<{user: AuthUser}>("/auth/local-session", {
+          method: "POST", redirect: "error",
+        });
+      });
       setUser(result.user);
       return result.user;
     } catch {
@@ -98,7 +106,7 @@ export function ProtectedPage({ children }: { children: React.ReactNode }) {
     <Suspense
       fallback={
         <main className="mx-auto max-w-3xl px-6 py-24 text-center text-slate-600 dark:text-slate-300">
-          Loading your secure account…
+          Opening FluentLoop…
         </main>
       }
     >
@@ -109,19 +117,17 @@ export function ProtectedPage({ children }: { children: React.ReactNode }) {
 
 function ProtectedPageContent({ children }: { children: React.ReactNode }) {
   const { user, loading, signOut } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-    }
-  }, [loading, user, router, pathname]);
+  if (!loading && !user) {
+    return <main className="mx-auto max-w-lg px-6 py-24 text-center">
+      <p role="alert">Could not open your local dashboard.</p>
+      <button className="button button-primary mt-4" onClick={() => window.location.reload()}>Retry</button>
+    </main>;
+  }
 
   if (loading || !user) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-24 text-center text-slate-600 dark:text-slate-300">
-        Loading your secure account…
+        Opening FluentLoop…
       </main>
     );
   }

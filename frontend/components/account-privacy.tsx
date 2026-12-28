@@ -32,7 +32,7 @@ export function AccountPrivacy() {
     try {
       if (action === "delete") {
         await apiRequest("/users/me/delete-account", { method: "POST", body: JSON.stringify({ password, confirmation }) });
-        router.replace("/login");
+        router.replace("/");
       } else {
         const data = await apiRequest<ExportPage>("/users/me/data-export", {
           method: "POST", body: JSON.stringify({ password, section, offset }),

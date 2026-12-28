@@ -48,13 +48,6 @@ export function LearningMotivation() {
         <p className="text-sm text-slate-600">Calendar days use the saved activity timezone. Current timezone {data.timezone}. Update rewards to include completed activities.</p>
         <button className="button button-secondary" disabled={busy} onClick={() => void update("sync")}>Update rewards from completed activities</button>
         {data.has_more && <p>More completed history is available. Update again to include the next batch.</p>}
-        <details><summary className="font-semibold">Earned achievements</summary>
-          {data.achievements.length ? <ul className="mt-2 space-y-2">{data.achievements.map(item => <li key={item.key}>{item.title} · {new Date(item.earned_at).toLocaleDateString()}</li>)}</ul> : <p>No achievements recorded yet.</p>}
-        </details>
-        <details><summary className="font-semibold">How XP is awarded</summary>
-          <ul>{Object.entries(data.xp_policy).map(([kind, xp]) => <li key={kind}>{kind.replaceAll("_", " ")} · {xp} XP per completed activity</li>)}</ul>
-          <p className="mt-2 text-sm">Draft previews do not earn XP. {data.notice}</p>
-        </details>
         {(!history || history.next_offset !== null) && <button className="button button-secondary" disabled={busy} onClick={() => void update("history")}>{history ? "Load older rewards" : "View reward history"}</button>}
         {history && <ul className="space-y-1 text-sm">{history.items.map(item => <li key={item.id}>{item.study_date} · {item.kind.replaceAll("_", " ")} · {item.xp} XP</li>)}</ul>}
       </> : <p>Motivational features are disabled. Your learning progress remains available in Progress.</p>}

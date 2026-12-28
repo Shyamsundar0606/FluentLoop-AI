@@ -55,7 +55,7 @@ function StartLesson() {
             <p className="text-sm font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">{lesson.level} · {lesson.estimated_minutes} minutes</p>
             <h1 className="mt-3 text-3xl font-bold">{lesson.title}</h1>
             <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">{lesson.description}</p>
-            {lesson.draft_preview && (
+            {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && lesson.draft_preview && (
               <aside className="mt-5 rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
                 <strong>Draft Preview:</strong> this AI-assisted content has not received independent review and is not approved for public learning.
               </aside>

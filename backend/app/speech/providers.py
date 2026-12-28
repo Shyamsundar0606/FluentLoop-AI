@@ -35,10 +35,10 @@ class RemoteSpeech:
         except Exception:
             return {"asr": False, "tts": False}
 
-    def transcribe(self, audio):
+    def transcribe(self, audio, *, dashboard=False):
         try:
             r = self.client.post(
-                "/transcribe",
+                "/transcribe?dashboard=true" if dashboard else "/transcribe",
                 content=audio,
                 headers={"Content-Type": "application/octet-stream"},
             )

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ProtectedPage } from '@/components/auth-provider';
-import { ExerciseInput, answerReady } from '@/components/exercise-input';
+import { ExerciseHint, MistakeHelp } from '@/components/exercise-help';
+import { ExerciseInput, answerReady, recallModel } from '@/components/exercise-input';
 import { LessonReading } from '@/components/lesson-reading';
 import { LessonActions } from '@/components/lesson-actions';
 import { ApiError } from '@/lib/api';
@@ -90,6 +91,7 @@ function SessionContent() {
   const feedback = lastAnswered?.feedback;
   const practice = session.activity_key?.startsWith('practice:');
   const assessment = session.activity_key?.startsWith('assessment:');
+  const model = currentExercise && !assessment ? recallModel(currentExercise) : undefined;
   return <main className="mx-auto max-w-3xl px-5 py-8 text-slate-900">
     <Link href={learningReturnUrl(session)} className="text-sm font-semibold text-violet-700">← Save and exit</Link>
     <header className="mt-5"><p className="level-badge">{session.cefr_level}</p><h1 className="mt-2 text-3xl font-bold">{session.lesson.title}</h1>
@@ -99,7 +101,7 @@ function SessionContent() {
       <progress aria-label="Exercise progress" className="mt-3 block h-2 w-full accent-violet-600" max={session.total_exercises || 1} value={session.answered_exercises} />
       <details className="mt-3 text-xs text-slate-500"><summary>Lesson information</summary><p>Lesson version: {session.lesson_content_version}</p></details>
     </header>
-    {session.preview_mode && <aside role="status" className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Draft Preview:</strong> unreviewed content for authorized development testing.</aside>}
+    {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && session.preview_mode && <aside role="status" className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Draft Preview:</strong> unreviewed content for authorized development testing.</aside>}
     {session.lesson.assessment_context && <section aria-labelledby="assessment-context" className="mt-5 rounded-xl border border-violet-100 bg-white p-5">
       <h2 id="assessment-context" className="font-semibold">Assessment task</h2>
       <p lang={session.activity_key?.startsWith('assessment:reading:') ? 'fr' : 'en'} className="mt-3 whitespace-pre-wrap leading-7">{session.lesson.assessment_context}</p>
@@ -113,13 +115,16 @@ function SessionContent() {
         <h2 className={`text-2xl font-bold ${feedback.is_correct ? 'text-emerald-700' : 'text-rose-700'}`}>{feedback.is_correct ? 'Correct!' : 'Not quite.'}</h2>
         <p className="mt-4">Your answer: <strong lang="fr">{submittedAnswerText(lastAnswered)}</strong></p>
         <p className="mt-3">Correct answer: <strong>{feedback.correct_answer}</strong></p>
+        <MistakeHelp exercise={lastAnswered} />
         <p className="mt-3 leading-7 text-slate-600">{feedback.explanation}</p>
         <p className="mt-3 text-sm text-slate-500">Saved score: {session.score_points} / {session.max_score_points} points.</p>
         <button type="button" className="button button-primary mt-6" onClick={() => { setShowFeedback(false); setError(''); }}>{session.current_exercise_position >= session.total_exercises ? 'Continue to completion' : 'Continue'}</button>
       </> : currentExercise ? <>
         <p className="text-sm text-violet-700">Question {currentExercise.exercise_order} of {session.total_exercises}</p>
-        <h2 className="mt-2 text-2xl font-bold">{currentExercise.prompt}</h2><p className="mt-3 text-slate-600">{currentExercise.instructions}</p>
-        <ExerciseInput key={currentExercise.id} sessionId={session.id} exercise={currentExercise} disabled={submitting || needsRefresh} value={answer}
+        <h2 className="mt-2 text-2xl font-bold">{model ? currentExercise.prompt.replace("Recall the French model for:", "Say in French:") : currentExercise.prompt}</h2>
+        {!model && <p className="mt-3 text-slate-600">{currentExercise.instructions}</p>}
+        {!assessment && !model && <ExerciseHint key={currentExercise.id} exercise={currentExercise} />}
+        <ExerciseInput model={model} key={currentExercise.id} sessionId={session.id} exercise={currentExercise} disabled={submitting || needsRefresh} value={answer}
           onChange={next => { pending.current = null; setAnswer(next); }} />
         <button type="button" className="button button-primary mt-6" disabled={submitting || !answerReady(currentExercise, answer)} onClick={() => void submitAnswer()}>{submitting ? 'Saving answer…' : 'Submit answer'}</button>
       </> : <><h2 className="text-2xl font-bold">All questions answered</h2><p className="mt-3">Your final result is calculated and saved by the server.</p>
@@ -131,6 +136,6 @@ function SessionContent() {
       {guided && <button type="button" className="text-sm font-semibold text-violet-700" disabled={submitting} onClick={() => void move(1)}>Back to explanation</button>}
       <details className="rounded-xl border border-slate-200 p-4"><summary className="font-semibold">Lesson reference</summary><div className="mt-4"><LessonReading lesson={session.lesson} stage={1} /><div className="mt-5"><LessonReading lesson={session.lesson} stage={2} /></div><LessonActions lessonId={session.lesson_id} level={session.cefr_level} /></div></details>
     </div>}
-    {session.exercises.some(e => e.answered) && <details className="mt-5 rounded-xl border border-slate-200 p-4"><summary className="font-semibold">Saved answer feedback</summary><ol className="mt-4 space-y-4">{session.exercises.filter(e => e.answered).map(e => <li key={e.id}><p className="font-semibold">{e.exercise_order}. {e.prompt}</p><p className="mt-2">Your answer: {submittedAnswerText(e)}</p><p>Correct answer: {e.feedback?.correct_answer}</p><p className="text-sm text-slate-500">{e.feedback?.explanation}</p></li>)}</ol></details>}
+    {session.exercises.some(e => e.answered) && <details className="mt-5 rounded-xl border border-slate-200 p-4"><summary className="font-semibold">Saved answer feedback</summary><ol className="mt-4 space-y-4">{session.exercises.filter(e => e.answered).map(e => <li key={e.id}><p className="font-semibold">{e.exercise_order}. {e.prompt}</p><p className="mt-2">Your answer: {submittedAnswerText(e)}</p><p>Correct answer: {e.feedback?.correct_answer}</p><p className="text-sm text-slate-500">{e.feedback?.explanation}</p><MistakeHelp exercise={e} /></li>)}</ol></details>}
   </main>;
 }

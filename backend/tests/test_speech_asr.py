@@ -92,3 +92,10 @@ def test_selected_model_uses_distinct_weights(monkeypatch, tmp_path, name, direc
     monkeypatch.setattr(asr, "get_settings", lambda: SimpleNamespace(
         speech_model_path=str(tmp_path), speech_asr_model=name))
     assert asr.asr_model_path() == tmp_path / directory
+
+
+@pytest.mark.parametrize("language,text", [("en","What time is it?"), ("fr","Quelle heure est-il ?")])
+def test_dashboard_accepts_both_languages(monkeypatch, language, text):
+    provider(monkeypatch, language=language, probability=.98, rows=[segment(text)])
+    result = asr.transcribe(b"fixture", dashboard=True)
+    assert (result["language"], result["text"], result["status"]) == (language, text, "transcribed")

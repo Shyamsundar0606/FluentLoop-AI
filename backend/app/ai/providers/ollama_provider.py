@@ -1,3 +1,4 @@
+import os
 import json
 import logging
 from functools import lru_cache
@@ -107,6 +108,11 @@ class OllamaProvider:
 @lru_cache
 def get_provider():
     settings = get_settings()
+    if settings.ai_provider == "groq":
+        from .groq_provider import GroqProvider
+        local = OllamaProvider(settings)
+        key = os.getenv("GROQ_API_KEY", "").strip()
+        return GroqProvider(local, key) if key else local
     if settings.ai_provider != "ollama":
         logger.warning("ai_unsupported_provider_configuration")
         raise ProviderUnavailable("Unsupported provider")

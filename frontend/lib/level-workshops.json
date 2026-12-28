@@ -1,0 +1,338 @@
+{
+  "a1": {
+    "title": "First day at a language school",
+    "path": "Alphabet and spelling · Numbers 0–100 · Greetings · Names, age and contact details · Days and times",
+    "tip": "Say the alphabet in groups: A B C D E F G / H I J K L M N / O P Q R S T U / V W X Y Z. Use bonjour during the day and bonsoir in the evening. Say je suis for identity but j’ai for age. Count from seize (16) to dix-sept (17) by adding sept to dix.",
+    "reading": "Cours de français • Lundi à 10 h • Salle 12 • Inscription à l’accueil.",
+    "audio": "Bonsoir, je m’appelle Léa. Mon prénom s’écrit L, É, A. J’ai dix-neuf ans. À demain !",
+    "questions": [
+      {
+        "prompt": "Choose a greeting when arriving at 8 pm.",
+        "key": "Bonsoir",
+        "options": [
+          "Bonsoir",
+          "Bonne nuit",
+          "Au revoir"
+        ],
+        "why": "Bonsoir greets someone in the evening. Bonne nuit is a wish before sleep.",
+        "hint": "Are you saying hello or going to bed?"
+      },
+      {
+        "prompt": "Fill in the verb: J’___ vingt ans.",
+        "key": "ai",
+        "options": [
+          "suis",
+          "as",
+          "ai"
+        ],
+        "why": "French uses avoir for age. J’ai vingt ans means I am twenty.",
+        "hint": "In French you have an age. Which form goes with je?"
+      },
+      {
+        "prompt": "Where do you register for class?",
+        "key": "À l’accueil",
+        "options": [
+          "Dans la salle 12",
+          "À l’accueil",
+          "À la bibliothèque"
+        ],
+        "why": "Inscription means registration. Salle 12 is the classroom.",
+        "hint": "Look for inscription, then find the place next to it."
+      },
+      {
+        "prompt": "How old is the speaker?",
+        "key": "19",
+        "options": [
+          "19",
+          "9",
+          "90"
+        ],
+        "why": "Dix-neuf is ten plus nine. Neuf alone means nine.",
+        "hint": "Listen for a number made of two parts."
+      }
+    ],
+    "write": "Fill in a fictional first name, age and town. Then write a 40-word message to a classmate introducing yourself, giving the class time and suggesting where to meet.",
+    "speak": "Greet the receptionist, spell your first name and ask for the classroom number. Switch roles and give directions.",
+    "check": "Include a greeting, a correctly spoken number and a polite question."
+  },
+  "a2": {
+    "title": "Change a weekend plan",
+    "path": "Shopping and transport · Invitations · Passé composé · Near future · Polite requests",
+    "tip": "Use avoir or être plus a past participle for a completed action. Elle est partie agrees with elle. For a plan use aller + infinitive: on va partir.",
+    "reading": "Salut ! Samedi, on va visiter le musée. Rendez-vous à la gare à 9 h. Prends ta carte étudiante pour le tarif réduit. — Lina",
+    "audio": "Coucou, c’est Lina. Le train de neuf heures est annulé. On prend le suivant à dix heures. Retrouve-moi sur le quai quinze minutes avant le départ.",
+    "questions": [
+      {
+        "prompt": "Correct the sentence about yesterday: Elle a partie à midi.",
+        "key": "Elle est partie à midi.",
+        "options": [
+          "Elle est parti à midi.",
+          "Elle est partie à midi.",
+          "Elle a parti à midi."
+        ],
+        "why": "Partir takes être here. The participle agrees with elle.",
+        "hint": "Check the helping verb for partir. The last e in partie is correct."
+      },
+      {
+        "prompt": "Fill in: Demain, nous allons ___ le musée.",
+        "key": "visiter",
+        "options": [
+          "visiter",
+          "visité",
+          "visitons"
+        ],
+        "why": "After allons, keep the second verb in the infinitive.",
+        "hint": "Allons already tells us who is going. What form comes next?"
+      },
+      {
+        "prompt": "What will help you pay less?",
+        "key": "Une carte étudiante",
+        "options": [
+          "Un billet de train",
+          "Un plan du musée",
+          "Une carte étudiante"
+        ],
+        "why": "Tarif réduit is a discounted rate.",
+        "hint": "Find the reduced price and check who qualifies."
+      },
+      {
+        "prompt": "When should you be on the platform after the change?",
+        "key": "9 h 45",
+        "options": [
+          "9 h",
+          "9 h 45",
+          "10 h 15"
+        ],
+        "why": "The new train leaves at ten. Arrive fifteen minutes earlier.",
+        "hint": "Use the revised departure time and count backwards."
+      }
+    ],
+    "write": "Write two messages of at least 60 words each. Describe a previous outing, then reply to Lina to confirm the new time and suggest lunch.",
+    "speak": "Ask a ticket clerk for a reduced fare. Explain a missed train and negotiate an alternative.",
+    "check": "Check past events, future plans and a clear confirmation of time."
+  },
+  "b1": {
+    "title": "Solve a problem at work",
+    "path": "Work and housing · Narrative tenses · Giving reasons · Requests and alternatives",
+    "tip": "Use the imparfait for background and the passé composé for the event that interrupts it. A conditional request such as Pourriez-vous… ? leaves room for negotiation.",
+    "reading": "La salle de réunion est indisponible jusqu’à vendredi. Les équipes peuvent réserver la bibliothèque à condition de ne pas y accueillir de visiteurs extérieurs.",
+    "audio": "Quand je suis arrivé, les clients attendaient déjà. J’ai proposé une visioconférence, mais leur connexion était instable. Finalement, le café voisin nous a prêté une salle.",
+    "questions": [
+      {
+        "prompt": "Complete the background: Quand la panne a commencé, nous ___ déjà.",
+        "key": "travaillions",
+        "options": [
+          "travaillerons",
+          "travailler",
+          "travaillions"
+        ],
+        "why": "The work was already happening when the breakdown began.",
+        "hint": "Which action was in progress before the interruption?"
+      },
+      {
+        "prompt": "Choose a polite request for a change.",
+        "key": "Pourriez-vous décaler la réunion ?",
+        "options": [
+          "Vous avez décalé la réunion.",
+          "Pourriez-vous décaler la réunion ?",
+          "Vous décalerez la réunion."
+        ],
+        "why": "The conditional and inversion make a courteous request.",
+        "hint": "Imagine asking your manager for a favor. Avoid giving an order."
+      },
+      {
+        "prompt": "Which meeting is permitted in the library?",
+        "key": "Une réunion interne sans visiteurs",
+        "options": [
+          "Une réunion interne sans visiteurs",
+          "Une rencontre avec des clients",
+          "Un entretien avec un candidat externe"
+        ],
+        "why": "À condition de introduces a restriction on outside visitors.",
+        "hint": "Find the condition that limits who can come."
+      },
+      {
+        "prompt": "Why was the online solution abandoned?",
+        "key": "La connexion posait problème.",
+        "options": [
+          "Le café était fermé.",
+          "Les clients étaient absents.",
+          "La connexion posait problème."
+        ],
+        "why": "Instable describes the connection. The café provided the eventual solution.",
+        "hint": "Listen for the problem that came before the café solution."
+      }
+    ],
+    "write": "Write at least 160 words to your team. Describe the incident, compare two possible solutions and justify the one you would use next time.",
+    "speak": "Recount the incident, then respond to a colleague who wants to cancel every meeting during repairs.",
+    "check": "Check background versus events, a concrete example and a justified choice."
+  },
+  "b2": {
+    "title": "Defend a public proposal",
+    "path": "Civic life · Concession · Subjunctive · Evidence and formal register",
+    "tip": "Concede a point with bien que + subjunctive. Then qualify the conclusion. A change that follows a policy does not by itself prove causation.",
+    "reading": "Depuis la piétonnisation du centre, la fréquentation a progressé de 12 %. Les commerçants rappellent toutefois qu’un festival inédit a attiré des visiteurs pendant la période étudiée.",
+    "audio": "Je ne réclame pas le retour des voitures sur la place. Ce que je demande, c’est qu’on prévoie un créneau pour les livraisons. Sans cela, les petits commerces auront du mal à se faire approvisionner.",
+    "questions": [
+      {
+        "prompt": "Bien que le projet ___ coûteux, il mérite un essai.",
+        "key": "soit",
+        "options": [
+          "soit",
+          "est",
+          "sera"
+        ],
+        "why": "Bien que normally takes the subjunctive, here soit.",
+        "hint": "Bien que means although. Think about the verb form after it."
+      },
+      {
+        "prompt": "Choose the formal recommendation.",
+        "key": "Il conviendrait de prolonger l’essai.",
+        "options": [
+          "On n’a qu’à continuer, quoi.",
+          "Faut juste laisser comme ça.",
+          "Il conviendrait de prolonger l’essai."
+        ],
+        "why": "The impersonal conditional fits a formal letter.",
+        "hint": "Look for a suggestion that sounds less direct than a command."
+      },
+      {
+        "prompt": "Quelle réserve les commerçants expriment-ils ?",
+        "key": "Le festival a pu influencer les chiffres.",
+        "options": [
+          "Les résultats ont été falsifiés.",
+          "Le festival a pu influencer les chiffres.",
+          "La fréquentation a baissé."
+        ],
+        "why": "The festival may also explain the increase. The figures alone cannot tell us the cause.",
+        "hint": "What else happened at the same time as the increase?"
+      },
+      {
+        "prompt": "Quelle mesure satisferait la personne interrogée ?",
+        "key": "Autoriser les livraisons à heures fixes.",
+        "options": [
+          "Autoriser les livraisons à heures fixes.",
+          "Rouvrir la place à toute heure.",
+          "Supprimer les commerces de proximité."
+        ],
+        "why": "A créneau is a time slot. Deliveries would still be possible during set hours.",
+        "hint": "Listen for a compromise about when deliveries can happen."
+      }
+    ],
+    "write": "Write a formal letter of at least 250 words to the mayor. Interpret the figures cautiously, address an objection and propose a trial with measurable criteria.",
+    "speak": "Present your position, then answer a shopkeeper who says the plan threatens jobs. Offer a compromise.",
+    "check": "Check register, a counterargument, a concession and a measurable proposal."
+  },
+  "c1": {
+    "title": "Synthesise conflicting evidence",
+    "path": "Public services · Attribution · Hedging · Objective synthesis and editorial argument",
+    "tip": "Le conditionnel journalistique indique une information rapportée avec réserve. Pour une synthèse, regroupez les idées par thème et distinguez les constats des prévisions.",
+    "reading": "Document A — La ville annonce que le délai moyen de traitement des dossiers a diminué de moitié depuis la dématérialisation. Les dossiers incomplets sont exclus du calcul.\n\nDocument B — Une association observe que les usagers qui renoncent avant de valider leur demande ne figurent dans aucune statistique. Elle préconise des permanences sans rendez-vous.",
+    "audio": "On nous présente volontiers le guichet numérique comme un gain de temps. Pour les dossiers qui aboutissent, sans doute. Reste à savoir combien de personnes ont dû solliciter un proche pour y parvenir. Je ne remettrais donc pas en cause le portail lui-même, mais la manière dont on en mesure le succès.",
+    "questions": [
+      {
+        "prompt": "Quelle formulation maintient la réserve de la source ?",
+        "key": "Le dispositif aurait réduit les délais, selon la mairie.",
+        "options": [
+          "Le dispositif réduira forcément les délais.",
+          "Le dispositif aurait réduit les délais, selon la mairie.",
+          "La réduction est incontestable."
+        ],
+        "why": "Selon la mairie names the source. Aurait réduit shows the writer is reporting a claim without confirming it.",
+        "hint": "Which option tells you who made the claim and leaves room for doubt?"
+      },
+      {
+        "prompt": "Complétez : Encore faut-il que les indicateurs ___ les abandons.",
+        "key": "prennent en compte",
+        "options": [
+          "prennent en compte",
+          "prennent en comptes",
+          "prendre en compte"
+        ],
+        "why": "Faut-il que calls for the subjunctive. The plural subject takes prennent. Compte stays singular in this expression.",
+        "hint": "Find the plural subject and the verb form required after faut-il que."
+      },
+      {
+        "prompt": "Quelle synthèse respecte les deux documents ?",
+        "key": "Les délais mesurés baissent, mais certains parcours échappent au bilan.",
+        "options": [
+          "Le portail réduit de moitié les abandons.",
+          "Les deux sources réclament la suppression du portail.",
+          "Les délais mesurés baissent, mais certains parcours échappent au bilan."
+        ],
+        "why": "Document A measures only some cases. Document B explains who is missing from those figures.",
+        "hint": "Check who is included in the figures and who is missing."
+      },
+      {
+        "prompt": "Que concède la personne interrogée ?",
+        "key": "Les demandes finalisées peuvent être traitées plus vite.",
+        "options": [
+          "Le portail rend toute assistance superflue.",
+          "Les demandes finalisées peuvent être traitées plus vite.",
+          "Les chiffres couvrent tous les usagers."
+        ],
+        "why": "The speaker accepts that completed requests may be faster. That says nothing about people who could not finish.",
+        "hint": "Listen for the point the speaker accepts before disagreeing."
+      }
+    ],
+    "write": "Rédigez une synthèse neutre des deux extraits en 80 à 100 mots. Dans une tribune distincte de 250 mots au moins, défendez un mode d’évaluation plus équitable.",
+    "speak": "Présentez un exposé structuré sur l’accès aux services publics. Répondez à une objection budgétaire en distinguant efficacité et accessibilité.",
+    "check": "Vérifiez la fidélité aux sources, la reformulation et la séparation entre analyse et opinion."
+  },
+  "c2": {
+    "title": "Interrogate the language of expertise",
+    "path": "Rhetoric · Implicit stance · Irony · Integrated reporting, debate and long-form writing",
+    "tip": "Distinguez le propos cité de la position de celui qui le rapporte. Une litote atténue la formulation pour suggérer davantage. Repérez aussi qui définit les termes du débat.",
+    "reading": "Chronique — En qualifiant de « silencieux » les quartiers où le capteur enregistre peu de décibels, on a fait taire, sur le papier du moins, ceux que réveille chaque nuit le passage isolé d’un camion.\n\nNote technique — La moyenne annuelle facilite la comparaison entre communes. Elle ne restitue ni la succession des pics nocturnes ni leur caractère imprévisible. Les données horaires peuvent être communiquées sur demande.",
+    "audio": "Journaliste : Vous contestez donc la carte du bruit ? Urbaniste : Si vous entendez par là que les relevés sont faux, certainement pas. C’est presque le contraire : leur précision donne à croire que la question est tranchée. Qu’une rue soit calme en moyenne, je vous l’accorde volontiers. Encore faudrait-il que l’on dorme en moyenne ! Journaliste : Faut-il alors renoncer à comparer les villes ? Urbaniste : Ce serait jeter le thermomètre sous prétexte qu’il ne mesure pas la douleur.",
+    "questions": [
+      {
+        "prompt": "Quelle reformulation préserve la portée de la concession ?",
+        "key": "Si fiable que soit la mesure, elle ne saurait épuiser le sujet.",
+        "options": [
+          "La mesure étant peu fiable, il faut la récuser.",
+          "La mesure suffit dès lors qu’elle est fiable.",
+          "Si fiable que soit la mesure, elle ne saurait épuiser le sujet."
+        ],
+        "why": "Si fiable que means however reliable. A reliable measurement can still leave things out.",
+        "hint": "Which option accepts one strength while limiting the conclusion?"
+      },
+      {
+        "prompt": "Quelle litote suggère une critique sans l’énoncer frontalement ?",
+        "key": "Le choix de cet indicateur n’est pas sans conséquences.",
+        "options": [
+          "Cet indicateur est une catastrophe absolue.",
+          "Le choix de cet indicateur n’est pas sans conséquences.",
+          "L’indicateur est exprimé en décibels."
+        ],
+        "why": "Pas sans means “not without”. This gentle wording hints that the consequences may be serious.",
+        "hint": "Look for a mild phrase that hints at something more serious."
+      },
+      {
+        "prompt": "Quel effet produit le double sens de faire taire ?",
+        "key": "La qualification acoustique efface symboliquement une parole citoyenne.",
+        "options": [
+          "La qualification acoustique efface symboliquement une parole citoyenne.",
+          "Le chroniqueur prétend que les camions ont disparu.",
+          "La note interdit aux riverains de témoigner."
+        ],
+        "why": "Faire taire means to silence. A noise label can also silence residents by ignoring their experience.",
+        "hint": "Think of both sound and the right to be heard."
+      },
+      {
+        "prompt": "Quelle position traduit la métaphore finale ?",
+        "key": "Conserver la comparaison et compléter la mesure par d’autres approches.",
+        "options": [
+          "Écarter les témoignages au nom de la précision.",
+          "Abandonner toute mesure quantitative.",
+          "Conserver la comparaison et compléter la mesure par d’autres approches."
+        ],
+        "why": "A thermometer measures one thing well. Keep the comparison and use other tools for what it misses.",
+        "hint": "Does the speaker want to throw the instrument away or recognize its limits?"
+      }
+    ],
+    "write": "Rédigez pour une revue d’urbanisme un article de 700 mots au moins. Croisez les deux extraits, analysez le pouvoir des catégories et proposez un arbitrage. Distinguez les exemples hypothétiques des données fournies.",
+    "speak": "Restituez fidèlement l’entretien, défendez ensuite votre propre thèse puis répondez à un élu qui exige un classement unique des communes.",
+    "check": "Vérifiez les changements de voix, le traitement de l’ironie et la distinction entre restitution et prise de position."
+  }
+}

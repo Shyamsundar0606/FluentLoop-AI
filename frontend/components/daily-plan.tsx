@@ -47,7 +47,7 @@ export function DailyPlanPanel() {
     {current?.error && <p role="alert" className="mt-3">{current.error} Your other practice activities remain available.</p>}
     {plan && <>
       <ol className="daily-activities">{plan.activities.map(activity => <li key={activity.id}>
-        <div><span className="font-semibold">{activity.title}</span><p className="text-xs muted">About {activity.estimated_minutes} min · {activity.status.replace('_',' ')}{activity.draft_preview ? ' · Draft preview — unreviewed' : ''}</p>
+        <div><span className="font-semibold">{activity.title}</span><p className="text-xs muted">About {activity.estimated_minutes} min · {activity.status.replace('_',' ')}{process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && activity.draft_preview ? ' · Draft preview — unreviewed' : ''}</p>
         <details><summary className="text-xs">Why this activity?</summary><p className="text-sm muted">{activity.reason}</p></details></div>
         <span aria-label={activity.status==='completed'?'Completed':'Pending'}>{activity.status==='completed'?'✓':'·'}</span>
       </li>)}</ol>

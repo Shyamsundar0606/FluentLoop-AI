@@ -1,4 +1,5 @@
 'use client';
+import { MistakeHelp } from '@/components/exercise-help';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -47,7 +48,7 @@ function ResultsContent(){
         {session.exercises.filter(e=>e.answered).map(exercise=><article className="rounded-xl border border-slate-200 p-5" key={exercise.id}>
           <h3 className="font-semibold">{exercise.exercise_order}. {exercise.prompt}</h3><p className="mt-3">Your answer: <strong>{submittedAnswerText(exercise)}</strong></p>
           <p className={`mt-2 font-semibold ${exercise.feedback?.is_correct?'text-emerald-700':'text-rose-700'}`}>{exercise.feedback?.is_correct?'Correct':'Not quite'}</p>
-          <p className="mt-2">Correct answer: <strong>{exercise.feedback?.correct_answer}</strong></p><p className="mt-2 text-sm text-slate-600">{exercise.feedback?.explanation}</p>
+          <p className="mt-2">Correct answer: <strong>{exercise.feedback?.correct_answer}</strong></p><p className="mt-2 text-sm text-slate-600">{exercise.feedback?.explanation}</p><MistakeHelp exercise={exercise} />
         </article>)}
       </section>
       <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold text-violet-700"><Link href={`/learn/${results.lesson_id}`}>Retake lesson</Link><Link href={lessonUrl}>Back to courses</Link><Link href="/progress">View progress</Link></div>

@@ -312,10 +312,10 @@ test("preview labeling and cross-owner denial presentation (mock API)", async ({
   await expect(page.getByLabel("Conversation messages")).toHaveCount(0);
 });
 
-test("unauthenticated tutor redirects to login (mock API)", async ({
+test("unavailable local session shows retry (mock API)", async ({
   page,
 }) => {
   await mockTutor(page, { authenticated: false });
   await page.goto("/ai-tutor");
-  await expect(page).toHaveURL(/\/login\?next=/);
+  await expect(page.getByRole("button",{name:"Retry"})).toBeVisible();
 });

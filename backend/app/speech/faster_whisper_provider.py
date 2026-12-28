@@ -35,7 +35,7 @@ def asr_model_path():
     return Path(settings.speech_model_path) / directory
 
 
-def transcribe(data):
+def transcribe(data, *, dashboard=False):
     s = get_settings()
     started = time.monotonic()
     audio, duration, quality,metadata = decode_audio(data, s.speech_max_duration_seconds,include_metadata=True)
@@ -67,7 +67,9 @@ def transcribe(data):
     if info.duration_after_vad <= 0:
         return Transcription(status="no_speech", **base).model_dump()
     constrained = False
-    if info.language != "fr":
+    if dashboard and info.language not in ("fr", "en"):
+        return Transcription(status="non_french", language=info.language, **base).model_dump()
+    if info.language != "fr" and not dashboard:
         if info.language_probability < 0.8:
             # A low-confidence top language is not a definitive non-French
             # finding. Show a French hypothesis as uncertain, never automatic
@@ -100,7 +102,7 @@ def transcribe(data):
     )
     return Transcription(
         status="uncertain" if uncertain else "transcribed",
-        language="fr",
+        language=info.language if dashboard else "fr",
         language_mode="constrained" if constrained else "detected",
         text=text[:4000],
         segments=[

@@ -20,11 +20,12 @@ export function csrfToken(): string | undefined {
   return item ? decodeURIComponent(item.slice(prefix.length)) : undefined;
 }
 
-export async function apiAudio(path: string): Promise<Blob> {
+export async function apiAudio(path: string, text?: string): Promise<Blob> {
   const token = csrfToken();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST', credentials: 'include', cache: 'no-store',
-    headers: token ? { 'X-CSRF-Token': token } : {},
+    headers: { ...(token ? { 'X-CSRF-Token': token } : {}), ...(text ? {'Content-Type':'application/json'} : {}) },
+    body: text ? JSON.stringify({text}) : undefined,
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));

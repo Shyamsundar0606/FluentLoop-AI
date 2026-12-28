@@ -67,7 +67,7 @@ function AssessmentLibrary() {
         <h2 className="my-2 text-xl font-semibold">{item.title}</h2>
         {!!item.objectives?.length && <ul className="my-2 list-disc pl-5">{item.objectives.map(objective => <li key={objective.title}>{objective.title}</li>)}</ul>}
         <p>{item.skill === "writing" ? "One original response · Optional advisory feedback" : `${item.question_count} questions`} · Allow about {item.duration_minutes} minutes</p>
-        {catalog.draft_preview && <p className="my-2 text-amber-800">Authorized draft preview. Independent content review is pending.</p>}
+        {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && catalog.draft_preview && <p className="my-2 text-amber-800">Authorized draft preview. Independent content review is pending.</p>}
         <button className="button button-primary mt-3" disabled={busy} onClick={() => void start(item)}>Start or resume {item.skill} assessment</button>
       </article>)}
     </section>}
@@ -77,7 +77,7 @@ function AssessmentLibrary() {
       <ul className="space-y-3">{history.map(item => <li key={item.id} className="rounded-xl border border-violet-100 bg-white p-4">
         <p>{item.title} · {item.skill} · {item.level}</p>
         <p>{new Date(item.started_at).toLocaleDateString()} · {item.status.replaceAll("_", " ")}</p>
-        {item.draft_preview && <p className="text-amber-800">Draft preview</p>}
+        {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && item.draft_preview && <p className="text-amber-800">Draft preview</p>}
         <Link className="text-violet-700 underline" href={item.status === "completed" ? `/learning/results/${item.id}` : `/learning/sessions/${item.id}`}>
           {item.status === "completed" ? `View results · ${item.score_points} / ${item.max_score_points}` : `Open saved assessment · ${item.answered} / ${item.question_count} answered`}
         </Link>

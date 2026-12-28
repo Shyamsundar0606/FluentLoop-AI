@@ -478,7 +478,7 @@ function Content({ screen, id }: { screen: Screen; id?: string }) {
             <Link href={`/ai-tutor/${session.conversation_id}`} className="text-sm font-semibold text-violet-700">
               Open shared transcript and coach options
             </Link>
-            {session.draft_preview && (
+            {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && session.draft_preview && (
               <p className="rounded-xl bg-amber-100 p-4 text-amber-900">
                 Draft preview · unreviewed curriculum context
               </p>
@@ -582,7 +582,7 @@ function Content({ screen, id }: { screen: Screen; id?: string }) {
                   </Link>
                   <p className="mt-2 text-sm">
                     {t.english} · {t.level}
-                    {t.draft_preview ? " · unreviewed draft" : ""}
+                    {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && t.draft_preview ? " · unreviewed draft" : ""}
                   </p>
                 </li>
               ))}
@@ -596,7 +596,7 @@ function Content({ screen, id }: { screen: Screen; id?: string }) {
                 {target.text}
               </h2>
               <p className="my-3">{target.english}</p>
-              {target.draft_preview && (
+              {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && target.draft_preview && (
                 <p className="my-2 text-amber-700">
                   Draft preview · unreviewed target
                 </p>

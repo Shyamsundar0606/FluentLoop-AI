@@ -280,6 +280,8 @@ class Supervisor:
             print('Approved infrastructure ready; application writers remain stopped. No migration or import was run.',flush=True)
             return
         env = environment(self.config)
+        env.pop("GROQ_API_KEY", None)
+        env["AI_PROVIDER"] = "ollama"
         if self.config.get("enable_ai", True):
             models = json_http(self.config["ollama_url"].rstrip("/") + "/api/tags")
             if self.config["ollama_model"] not in {m["name"] for m in models["models"]}:
@@ -291,18 +293,30 @@ class Supervisor:
                 result = json_http(env["SPEECH_WORKER_URL"] + "/health", {"X-Speech-Key": env["SPEECH_WORKER_TOKEN"]})
                 return result.get("asr") is True and result.get("tts") is True
             wait_for(speech_ready, children=[p for _, p, _ in self.children])
+        private = self.config.get("enable_personal_preview") and len(self.config["personal_preview_user_ids"]) == 1
+        env["NEXT_PUBLIC_PERSONAL_ENTRY"] = "1" if private else "0"
+        api_env = {**env, "FLUENTLOOP_DIRECT_LOCAL": "1" if private else "0"}
+        key_file = RUNTIME / "groq.key"
+        if private and self.config.get("enable_ai", True) and key_file.is_file():
+            key = key_file.read_text(encoding="utf-8-sig").strip()
+            if key:
+                if not re.fullmatch(r"gsk_[A-Za-z0-9_-]+", key):
+                    raise Refused("Invalid groq.key format. Use just the key on one line.")
+                api_env.update(AI_PROVIDER="groq", GROQ_API_KEY=key)
         self.spawn("api", [ROOT / ".venv312/Scripts/python.exe", "-B", ROOT / "scripts/personal_uvicorn.py",
-                           "app.main:app", self.config["api_port"]], env, ROOT / "backend")
+                           "app.main:app", self.config["api_port"]], api_env, ROOT / "backend")
         wait_for(lambda: json_http(env["NEXT_PUBLIC_API_BASE_URL"] + "/health/ready")["status"] == "ok",
                  children=[p for _, p, _ in self.children])
         self.spawn("frontend", [self.node, ROOT / "scripts/personal_next.cjs", self.config["frontend_port"]],
                    env, ROOT / "frontend")
         def page_ready():
-            with urlopen(env["FRONTEND_ORIGIN"] + "/login", timeout=5) as response:
+            with urlopen(env["FRONTEND_ORIGIN"] + "/", timeout=5) as response:
                 return response.status == 200
         wait_for(page_ready, seconds=120, children=[p for _, p, _ in self.children])
         self.save("ready")
-        print(f"Personal application: {env['FRONTEND_ORIGIN']}/login\nUse stop_personal_local.ps1 in another console, or Ctrl+C.", flush=True)
+        print(f"FluentLoop ready: {env['FRONTEND_ORIGIN']}/", flush=True)
+        if private:
+            os.startfile(env["FRONTEND_ORIGIN"] + "/")
 
     def stop(self):
         self.save("stopping")
@@ -428,6 +442,8 @@ def main():
     config = load_config(args.config)
     if not args.check_only and not config.get("maintenance_reviewed"):
         raise Refused("Review pending account-erasure jobs and audio retention before authorizing normal API maintenance.")
+    if not args.infrastructure_only and not (config.get("enable_personal_preview") and len(config.get("personal_preview_user_ids", [])) == 1):
+        raise Refused("Personal startup requires one configured learner.")
     docker, node = initial_checks(config)
     if args.check_only:
         print("Static preflight passed; no Docker/WSL startup or database access performed.")

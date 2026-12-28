@@ -111,7 +111,7 @@ function LessonPreview() {
                 {lesson.level} · {lesson.estimated_minutes} minutes
               </p>
               <h1 className="mt-3 text-3xl font-bold">{lesson.title}</h1>
-              {lesson.draft_preview && (
+              {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && lesson.draft_preview && (
                 <p className="mt-3 inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">
                   Draft Preview · unreviewed content
                 </p>
@@ -119,7 +119,7 @@ function LessonPreview() {
               <p className="mt-4 max-w-3xl leading-7 muted">
                 {lesson.description}
               </p>
-              {lesson.draft_preview && (
+              {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && lesson.draft_preview && (
                 <p className="mt-3 text-sm text-amber-800 dark:text-amber-200">
                   This preview is for authorized development testing and is not
                   approved for learners.

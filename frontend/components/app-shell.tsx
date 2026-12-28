@@ -4,16 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AuthUser } from "./auth-provider";
-import { Icon, type IconName } from "./ui";
 import { ThemeToggle } from "./theme-toggle";
 
-const destinations: { label: string; href: string; icon: IconName }[] = [
-  { label: "Home", href: "/dashboard", icon: "home" },
-  { label: "Learn", href: "/courses", icon: "learn" },
-  { label: "AI Tutor", href: "/ai-tutor", icon: "chat" },
-  { label: "Speak", href: "/voice-practice", icon: "mic" },
-  { label: "Profile", href: "/profile", icon: "profile" },
-];
 const sections: Record<string, { label: string; href: string }[]> = {
   Learn: [
     { label: "French courses", href: "/courses" },
@@ -66,7 +58,7 @@ export function AppShell({
   async function logout() {
     try {
       await onSignOut();
-      router.replace("/login");
+      router.replace("/");
     } catch {
       setError("Could not sign out. Please try again.");
     }
@@ -76,55 +68,13 @@ export function AppShell({
       <a className="skip-link" href="#page-content">
         Skip to content
       </a>
-      <aside className="app-sidebar">
-        <Link
-          href="/dashboard"
-          className="brand"
-          aria-label="FluentLoop AI home"
-        >
-          <span className="brand-mark">
-            f<span>l</span>
-          </span>
-          <span>
-            FluentLoop<span className="brand-ai"> AI</span>
-          </span>
-        </Link>
-        <p className="sidebar-caption">A little French, every day.</p>
-        <nav aria-label="Main navigation" className="primary-nav">
-          {destinations.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              aria-current={section === item.label ? "page" : undefined}
-            >
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <div className="learner-card">
-            <span className="avatar" aria-hidden="true">
-              {name.charAt(0).toUpperCase()}
-            </span>
-            <div>
-              <p>{name}</p>
-              <span>
-                French · {user.preferences.current_level.toUpperCase()}
-              </span>
-            </div>
-          </div>
-          <button onClick={() => void logout()} className="signout-button">
-            Sign out
-          </button>
-        </div>
-      </aside>
       <div className="app-workspace">
         <header className="app-topbar">
-          <span className="topbar-title">
-            {section === "Home" ? "Your French journey" : section}
-          </span>
-          <div className="topbar-tools">
+          <Link href="/dashboard" className="brand" aria-label="FluentLoop AI home">
+            <span className="brand-mark" aria-hidden="true">f<span>l</span></span>
+            {section === "Home" ? <span>FluentLoop<span className="brand-ai"> AI</span></span> : "Home"}
+          </Link>
+          {process.env.NEXT_PUBLIC_PERSONAL_ENTRY !== "1" && <div className="topbar-tools">
             <span className="level-badge">
               French · {user.preferences.current_level.toUpperCase()}
             </span>
@@ -136,12 +86,13 @@ export function AppShell({
               </summary>
               <div>
                 <p>{name}</p>
+                <Link href="/profile">Profile</Link>
                 <Link href="/settings">Preferences</Link>
                 <ThemeToggle />
                 <button onClick={() => void logout()}>Sign out</button>
               </div>
             </details>
-          </div>
+          </div>}
         </header>
         {sections[section] && !(section === 'Learn' && ['/courses','/grammar','/practice'].includes(path)) && (
           <nav className="section-nav" aria-label={`${section} sections`}>
