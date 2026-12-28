@@ -50,7 +50,7 @@ test("assessment selection and saved history remain usable on mobile and recover
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/assessments");
   await expect(page.getByRole("heading", { name: "Skills assessments" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link")).toHaveCount(5);
+  await expect(page.getByRole("link", { name: "FluentLoop AI home" })).toHaveAttribute("href", "/dashboard");
   await expect(page.getByRole("link", { name: "View results · 2 / 3" })).toHaveAttribute("href", `/learning/results/${sessionId}`);
   const start = page.getByRole("button", { name: "Start or resume grammar assessment" });
   await start.focus();
